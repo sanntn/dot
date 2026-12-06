@@ -1,14 +1,24 @@
 # Dot for Coolify (or any Docker host). One container runs the API and serves the built board.
+
+# CHANGED: build gosu with a current Go. Debian 12's gosu package is built with Go 1.19.8,
+# which is what the security scan flags.
+FROM golang:1.26.9 AS gosu
+RUN CGO_ENABLED=0 go install -ldflags="-s -w" github.com/tianon/gosu@latest
+
 FROM node:24-bookworm-slim
 
 # git for worktrees and clones, gosu to drop root after fixing volume ownership,
 # chromium and fonts for the screenshots that previews take.
+# CHANGED: gosu removed from this apt list (it is copied in below instead).
 RUN apt-get update \
- && apt-get install -y --no-install-recommends git ca-certificates gosu chromium fonts-liberation \
+ && apt-get install -y --no-install-recommends git ca-certificates chromium fonts-liberation \
  && rm -rf /var/lib/apt/lists/* \
  && npm install -g @anthropic-ai/claude-code \
  && mkdir -p /data \
  && usermod -d /data/home node
+
+# CHANGED: gosu built above, installed at the same path the Debian package used.
+COPY --from=gosu /go/bin/gosu /usr/sbin/gosu
 
 WORKDIR /app
 COPY package.json package-lock.json ./
