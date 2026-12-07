@@ -2,7 +2,7 @@
 
 # CHANGED: build gosu with a current Go. Debian 12's gosu package is built with Go 1.19.8,
 # which is what the security scan flags.
-FROM golang:1.26.9 AS gosu
+FROM golang:1.27.4 AS gosu
 RUN CGO_ENABLED=0 go install -ldflags="-s -w" github.com/tianon/gosu@latest
 
 FROM node:24-bookworm-slim
